@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { UserNav } from '@/components/user-nav'
+import { ModeToggle } from '@/components/mode-toggle'
 import Link from 'next/link'
 
 export default async function DashboardLayout({
@@ -28,6 +29,7 @@ export default async function DashboardLayout({
             </span>
           </Link>
           <div className="flex items-center gap-4">
+            <ModeToggle />
             <UserNav user={{ email: user.email, id: user.id }} />
           </div>
         </div>

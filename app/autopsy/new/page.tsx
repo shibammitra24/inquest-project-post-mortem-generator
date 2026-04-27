@@ -58,7 +58,7 @@ export default function NewAutopsyPage() {
     },
   })
 
-  const { isSubmitting, values } = form.formState
+  const { isSubmitting } = form.formState
   const { projectName, repoUrl, projectStory } = form.watch()
 
   const handleFile = (file: File | undefined) => {
@@ -317,9 +317,7 @@ export default function NewAutopsyPage() {
         <Particles
           className="absolute inset-0 z-0 pointer-events-none"
           quantity={80}
-          staticity={50}
           color="#ef4444"
-          refresh
         />
       </div>
     </PageTransition>

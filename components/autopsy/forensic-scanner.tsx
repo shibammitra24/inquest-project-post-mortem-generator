@@ -25,7 +25,7 @@ export function ForensicScanner() {
   }, [])
 
   return (
-    <div className="flex flex-col gap-2 px-4 py-3 rounded-none bg-primary/5 border border-primary/20 w-fit min-w-[240px] overflow-hidden relative">
+    <div className="relative flex flex-col gap-2 px-4 py-3 rounded-2xl rounded-tl-lg bg-muted/50 border border-border w-fit min-w-[240px] overflow-hidden">
       {/* Glare effect */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <motion.div

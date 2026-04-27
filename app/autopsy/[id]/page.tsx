@@ -39,6 +39,7 @@ import { ReportCard } from '@/components/autopsy/report-card'
 import {
   AlertCircle,
   ArrowLeft,
+  CheckCircle2,
   ChevronDown,
   Download,
   FileCode,
@@ -743,19 +744,50 @@ export default function AutopsyPage() {
 
                 {thinkingStep && (
                   <motion.div 
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0, y: 15 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    className="flex flex-col items-center justify-center py-20 text-center"
+                    className="py-12 flex flex-col items-center"
                   >
-                    <RefreshCw className="h-8 w-8 text-primary animate-spin mb-4 opacity-50" />
-                    <p className="text-lg font-medium text-foreground tracking-tight">{thinkingStep}</p>
+                    <div className="w-full max-w-sm bg-muted/30 border border-border/50 rounded-2xl p-6 relative overflow-hidden">
+                      <div className="flex items-center gap-4 mb-4">
+                        <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                          <RefreshCw className="h-5 w-5 text-primary animate-spin" />
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-0.5">Agent Reasoning</p>
+                          <p className="text-sm font-bold text-foreground truncate max-w-[200px]">{thinkingStep}</p>
+                        </div>
+                      </div>
+                      
+                      {/* Animated Progress Bar */}
+                      <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                        <motion.div 
+                          className="h-full bg-primary"
+                          initial={{ width: "0%" }}
+                          animate={{ width: "100%" }}
+                          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                        />
+                      </div>
+                      
+                      <div className="mt-4 flex justify-between items-center text-[9px] font-black uppercase tracking-widest text-muted-foreground/50">
+                        <span>Forensic Scan</span>
+                        <span>Isolating Cause</span>
+                      </div>
+                    </div>
                   </motion.div>
                 )}
 
                 {messages.map((msg, idx) => {
                   const isLast = idx === messages.length - 1
                   const isAgentFinal = msg.role === 'assistant' && isLast && pageStatus === 'complete'
+                  
+                  // Find the last assistant message index that has a question
+                  const lastAssistantQuestionIdx = [...messages]
+                    .map((m, i) => (m.role === 'assistant' && m.content.includes('QUESTION:') ? i : -1))
+                    .reduce((max, curr) => Math.max(max, curr), -1)
+                  
+                  const isDone = msg.role === 'assistant' && idx < lastAssistantQuestionIdx
 
                   return (
                     <motion.div 
@@ -767,7 +799,7 @@ export default function AutopsyPage() {
                     >
                       <div className={`${msg.role === 'user' ? 'max-w-[85%] md:max-w-[70%]' : 'max-w-[95%] md:max-w-[85%] w-full'}`}>
                         {msg.role === 'user' ? (
-                          <div className="bg-primary/10 border border-primary/30 rounded-2xl px-4 py-3 text-sm text-foreground shadow-sm">
+                          <div className="bg-primary text-primary-foreground rounded-2xl rounded-tr-lg px-4 py-2.5 text-sm shadow-sm">
                             <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
                           </div>
                         ) : (
@@ -781,28 +813,63 @@ export default function AutopsyPage() {
                               return (
                                 <>
                                   {analysis && (
-                                    <div className={`${prose} text-muted-foreground/90 max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0`}>
-                                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                                        {analysis}
-                                      </ReactMarkdown>
+                                    <div className="mb-4">
+                                      <details className="group" open={!isDone}>
+                                        <summary className="list-none cursor-pointer flex items-center gap-2 text-[10px] font-bold text-muted-foreground/40 uppercase tracking-[0.2em] hover:text-primary/60 transition-colors">
+                                          <ChevronDown className="h-3 w-3 transition-transform group-open:rotate-180" />
+                                          {isDone ? 'Agent Reasoning (Closed)' : 'Agent Reasoning'}
+                                        </summary>
+                                        <div className="mt-4 px-2 border-l-2 border-primary/10 ml-1.5 transition-all">
+                                          <div className={`${prose} text-foreground/70 max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 font-medium`}>
+                                            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                              {analysis}
+                                            </ReactMarkdown>
+                                          </div>
+                                        </div>
+                                      </details>
                                     </div>
                                   )}
                                   {question && (
                                     <motion.div 
-                                      initial={{ x: -10, opacity: 0 }}
-                                      animate={{ x: 0, opacity: 1 }}
-                                      transition={{ delay: 0.2, duration: 0.5 }}
-                                      className="relative group overflow-hidden bg-card border-2 border-primary/10 p-5 rounded-none shadow-md transition-all hover:border-primary/30"
+                                      initial={{ scale: 0.98, opacity: 0 }}
+                                      animate={{ scale: 1, opacity: 1 }}
+                                      transition={{ delay: 0.1, duration: 0.4 }}
+                                      className={`relative group overflow-hidden rounded-3xl p-7 transition-all ${isDone ? 'bg-muted/30 border-2 border-border/50 opacity-60' : 'bg-background border-2 border-primary shadow-[0_20px_40px_-15px_rgba(var(--primary-rgb),0.15)] hover:shadow-[0_25px_50px_-12px_rgba(var(--primary-rgb),0.2)]'}`}
                                     >
-                                      <div className="absolute top-0 left-0 w-1 h-full bg-primary" />
-                                      <div className="flex items-center gap-2 mb-2 text-primary text-[10px] font-black uppercase tracking-[0.2em]">
-                                        <AlertCircle className="h-3 w-3" />
-                                        Investigation Question
+                                      <div className="absolute top-0 right-0 -mr-4 -mt-4 opacity-[0.03] group-hover:opacity-[0.05] transition-opacity">
+                                        {isDone ? <CheckCircle2 className="h-32 w-32 text-muted-foreground" /> : <AlertCircle className="h-32 w-32 text-primary" />}
                                       </div>
-                                      <div className="text-foreground text-base font-semibold leading-relaxed">
-                                        {/* Use static text while interviewing to prevent jumping, effect only on completion if desired */}
+                                      
+                                      <div className="flex items-center gap-3 mb-4">
+                                        <div className={`h-px w-8 ${isDone ? 'bg-muted-foreground/30' : 'bg-primary/30'}`} />
+                                        <div className={`${isDone ? 'text-muted-foreground' : 'text-primary'} text-[10px] font-black uppercase tracking-[0.3em] flex items-center gap-2`}>
+                                          {isDone ? (
+                                            <>
+                                              <CheckCircle2 className="h-3 w-3" />
+                                              Answered
+                                            </>
+                                          ) : (
+                                            <>
+                                              <span className="relative flex h-2 w-2">
+                                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                                                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                                              </span>
+                                              Current Investigation
+                                            </>
+                                          )}
+                                        </div>
+                                      </div>
+
+                                      <div className={`${isDone ? 'text-muted-foreground/70' : 'text-foreground'} text-2xl font-bold leading-tight tracking-tight`}>
                                         <p>{question}</p>
                                       </div>
+                                      
+                                      {!isDone && (
+                                        <div className="mt-6 flex items-center gap-2 text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest">
+                                          <div className="h-1 w-1 rounded-full bg-muted-foreground/30" />
+                                          Awaiting your evidence
+                                        </div>
+                                      )}
                                     </motion.div>
                                   )}
                                   {isAgentFinal && report && (
@@ -942,9 +1009,7 @@ export default function AutopsyPage() {
         <Particles
           className="absolute inset-0 z-0 pointer-events-none"
           quantity={100}
-          staticity={50}
           color="#ef4444"
-          refresh
         />
 
         {/* Download Loader Overlay */}

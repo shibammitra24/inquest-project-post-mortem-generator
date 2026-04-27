@@ -32,7 +32,7 @@ export async function downloadAsDocx(content: string, filename: string) {
 
     tokens.forEach((token) => {
       if (token.type === 'heading') {
-        let level = HeadingLevel.HEADING_1
+        let level = HeadingLevel.HEADING_1 as any
         if (token.depth === 2) level = HeadingLevel.HEADING_2
         if (token.depth === 3) level = HeadingLevel.HEADING_3
 
